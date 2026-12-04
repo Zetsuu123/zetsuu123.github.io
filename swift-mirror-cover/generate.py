@@ -37,9 +37,11 @@ from shapely.geometry import LineString, Point, Polygon
 LENGTH = 205.0        # mm, outer end to inner end (Y), straight across the opening
 WIDTH = 142.0         # mm, straight edge to the widest point of the curved edge (X)
 WALL = 2.4            # mm, shell thickness
-DEPTH = 46.0          # mm, height of the dome above the rim, at the deep (door) end
-TIP_DEPTH = 0.62      # fraction of DEPTH left at the outer end of the mirror
-BEND = 24.0           # mm, how far the middle of the rim curves up from its ends
+DEPTH = 36.0          # mm, height of the dome above the rim where it is deepest
+TIP_DEPTH = 0.75      # fraction of DEPTH left at the outer end of the mirror
+DOOR_DEPTH = 0.85     # fraction of DEPTH left at the door end
+BEND = 16.0           # mm, how far the middle of the rim curves up from its ends
+NOTCH_LIFT = 14.0     # mm, how much lower the side wall is cut past the arm notch
 BEND_CENTER = 0.55    # where along Y (0..1) the rim curve is highest
 EDGE_ROUND = 20.0     # mm, radius of the round-over from the rim into the face
 EDGE_SHARE = 0.65     # 0..1, how much of the depth comes from that round-over
@@ -122,7 +124,23 @@ def rim_z(y):
 
 def depth_at(y):
     y = np.asarray(y)
-    return DEPTH * (TIP_DEPTH + (1 - TIP_DEPTH) * smoothstep(0.0, 0.55 * LENGTH, y))
+    rise = TIP_DEPTH + (1 - TIP_DEPTH) * smoothstep(0.0, 0.5 * LENGTH, y)
+    fall = 1 - (1 - DOOR_DEPTH) * smoothstep(0.65 * LENGTH, LENGTH, y)
+    return DEPTH * rise * fall
+
+
+# The arm notch: between the notch step and the door end, the straight-edge
+# wall is cut shorter (the rim sits higher there).
+NOTCH_Y = px(0, 620)[1]          # where the outline steps in
+NOTCH_X = px(250, 0)[0]          # straight edge of the door-end section
+
+
+def rim_cut(x, y):
+    """Height where the shell is cut off: the rim, raised in the notch corner."""
+    x = np.asarray(x, float)
+    y = np.asarray(y, float)
+    lift = smoothstep(NOTCH_Y - 4, NOTCH_Y + 6, y) * (1 - smoothstep(NOTCH_X + 4, NOTCH_X + 16, x))
+    return rim_z(y) + NOTCH_LIFT * lift
 
 
 # Smoothed distance fields over a fine grid (used away from the edge).
@@ -322,15 +340,21 @@ def build_shell():
 
     big = Polygon([(MINX - 30, MINY - 30), (MAXX + 30, MINY - 30),
                    (MAXX + 30, MAXY + 30), (MINX - 30, MAXY + 30)])
-    above_rim = prism(big, lambda x, y: rim_z(y), lambda x, y: np.full_like(x, TOP),
-                      step=4.0, max_area=12.0)
+    above_rim = prism(big, rim_cut, lambda x, y: np.full_like(x, TOP),
+                      step=2.0, max_area=2.0)
     shell = (outer - inner) ^ above_rim
 
     if LIP_HEIGHT > 0:
-        ring = POLY.difference(POLY.buffer(-LIP_WIDTH))
-        lip = prism(ring, lambda x, y: rim_z(y) - LIP_HEIGHT,
-                    lambda x, y: rim_z(y) + 0.5, step=0.9, max_area=1.0)
-        shell = shell + lip
+        # inset 0.08 mm so its outer face does not lie exactly on the shell's wall
+        ring = POLY.buffer(-0.08).difference(POLY.buffer(-LIP_WIDTH))
+        # no lip in the notch corner, where the rim is cut higher
+        corner = Polygon([(MINX - 5, NOTCH_Y - 6), (NOTCH_X + 20, NOTCH_Y - 6),
+                          (NOTCH_X + 20, MAXY + 5), (MINX - 5, MAXY + 5)])
+        ring = ring.difference(corner)
+        pieces = [g for g in getattr(ring, "geoms", [ring]) if g.area > 1.0]
+        for piece in pieces:
+            shell = shell + prism(piece, lambda x, y: rim_z(y) - LIP_HEIGHT,
+                                  lambda x, y: rim_z(y) + 0.5, step=0.9, max_area=1.0)
     return shell, outer, inner_top, faces
 
 
@@ -401,7 +425,7 @@ def build_features(outer, inner_mesh):
         tx, ty = qa.x - qb.x, qa.y - qb.y
         inward = np.array([-ty, tx]) / np.hypot(tx, ty)
         along = np.array([tx, ty]) / np.hypot(tx, ty)
-        base = np.array([q0.x, q0.y]) - inward * 1.0
+        base = np.array([q0.x, q0.y]) + inward * 0.6   # starts inside the wall
         tri = Polygon([base + along * 1.6, base - along * 1.6,
                        base + inward * 9.0 - along * 0.5, base + inward * 9.0 + along * 0.5])
         rib = prism(tri, lambda xx, yy: rim_z(yy) + 1.2, lambda xx, yy: np.full_like(xx, TOP),
@@ -430,6 +454,8 @@ def main():
     inner_mesh = trimesh.Trimesh(inner_top, faces, process=False)
     feat, holes = build_features(outer, inner_mesh)
     part = (shell + feat) - holes
+    # drop zero-volume slivers the booleans can leave behind
+    part = Manifold.batch_boolean([b for b in part.decompose() if b.volume() > 1.0], OpType.Add)
 
     mesh = part.to_mesh()
     left = trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts),
@@ -439,11 +465,13 @@ def main():
                             -(left.bounds[0][1] + left.bounds[1][1]) / 2,
                             -left.bounds[0][2]])
     right = left.copy()
-    right.apply_transform(np.diag([-1, 1, 1, 1]))
-    right.invert()  # mirroring turns the faces inside out; put them back
+    right.apply_transform(np.diag([-1, 1, 1, 1]))  # trimesh fixes the winding of a mirror
 
     for name, m in (("left", left), ("right", right)):
         assert m.is_watertight, f"{name} is not watertight"
+        merged = trimesh.Trimesh(m.vertices, m.faces, process=True)  # as a slicer loads it
+        assert merged.is_watertight and merged.body_count == 1, f"{name} breaks when merged"
+        assert m.volume > 0, f"{name} is inside out"
         m.export(OUT_DIR / f"swift-mirror-cover-{name}.stl")
         m.export(OUT_DIR / f"swift-mirror-cover-{name}.3mf")
     ext = left.bounds[1] - left.bounds[0]

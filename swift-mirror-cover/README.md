@@ -17,7 +17,7 @@ The model was rebuilt from photos of an original cap, not from factory drawings:
 - The overall size comes from the screw bosses, which are about 8.5 mm across.
 - The depth and the curve of the rim were judged from the side views.
 
-Expect the size and the curves to be off by a few millimetres. The snap clips and bosses are placed where the photos show them, but their exact shape is a best guess.
+Lying opening-down on a table, the model is 55 mm tall. Expect the size and the curves to be off by a few millimetres. The snap clips and bosses are placed where the photos show them, but their exact shape is a best guess.
 
 Before printing a final part, measure your mirror and change the values at the top of `generate.py`:
 
@@ -25,8 +25,9 @@ Before printing a final part, measure your mirror and change the values at the t
 | --- | --- | --- |
 | `LENGTH` | Outer end to door end, straight across the opening | 205 mm |
 | `WIDTH` | Straight (bottom) edge to the widest point of the curved edge | 142 mm |
-| `DEPTH` | Height of the dome above the rim at the door end | 46 mm |
-| `BEND` | How far the middle of the rim lifts off a flat table when the cap lies opening-down | 24 mm |
+| `DEPTH` | Height of the shell above the rim where it is deepest | 36 mm |
+| `BEND` | How far the middle of the rim lifts off a flat table when the cap lies opening-down | 16 mm |
+| `NOTCH_LIFT` | How much shorter the straight-edge wall is past the arm notch, towards the door | 14 mm |
 | `WALL` | Shell thickness | 2.4 mm |
 | `BOSS_OD`, `BOSS_ID` | Outside diameter and hole size of the round bosses | 8.5 mm, 3.6 mm |
 
