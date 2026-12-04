@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Suzuki Swift 2005–2010 mirror cover · 3D model</title>
+  <meta name="theme-color" content="#14121f">
+  <style>
+    :root { --bg: #14121f; --panel: #1f1c2e; --line: #2a2640; --text: #f1edf9; --muted: #a49fb8; --accent: #7ee0c3; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { display: flex; flex-direction: column; }
+    header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+    h1 { font-size: 1.05rem; margin: 0; }
+    header p { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+    #view { flex: 1; min-height: 320px; position: relative; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--panel); align-items: center; }
+    .bar .group { display: flex; gap: 4px; }
+    button, a.btn { font: inherit; font-size: .85rem; color: var(--text); background: #2a2640; border: 1px solid #3a3555; border-radius: 8px; padding: 6px 10px; cursor: pointer; text-decoration: none; }
+    button[aria-pressed="true"] { background: var(--accent); color: #14121f; border-color: var(--accent); }
+    a.btn { color: var(--accent); }
+    .spacer { flex: 1; }
+    #size { color: var(--muted); font-size: .8rem; }
+    #status { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Suzuki Swift 2005–2010 door-mirror cover</h1>
+    <p>Reconstructed from photos of an original cap. Check the sizes against your car before printing.</p>
+  </header>
+  <div id="view"><div id="status">Loading model…</div></div>
+  <div class="bar">
+    <div class="group" role="group" aria-label="Side">
+      <button data-side="left" aria-pressed="true">Left (driver, LHD)</button>
+      <button data-side="right" aria-pressed="false">Right</button>
+    </div>
+    <div class="group" role="group" aria-label="View">
+      <button data-view="front">Outside</button>
+      <button data-view="inside">Inside</button>
+      <button data-view="side">Side</button>
+      <button data-view="iso">3/4</button>
+    </div>
+    <span id="size"></span>
+    <span class="spacer"></span>
+    <a class="btn" id="dl-stl" href="models/swift-mirror-cover-left.stl" download>STL</a>
+    <a class="btn" id="dl-3mf" href="models/swift-mirror-cover-left.3mf" download>3MF</a>
+    <a class="btn" href="generate.py" download>Source (Python)</a>
+  </div>
+
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const host = document.getElementById('view');
+    const status = document.getElementById('status');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    host.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1a1726);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const camera = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    const key = new THREE.DirectionalLight(0xffffff, 1.6);
+    key.position.set(200, -150, 300);
+    const head = new THREE.DirectionalLight(0xffffff, 0.9);
+    head.position.set(0.3, 0.5, 1);
+    camera.add(head);
+    scene.add(camera, key, new THREE.AmbientLight(0xffffff, 0.15));
+
+    const material = new THREE.MeshPhysicalMaterial({
+      color: 0xc8102e, metalness: 0.0, roughness: 0.28, clearcoat: 1.0, clearcoatRoughness: 0.08, side: THREE.DoubleSide,
+    });
+
+    // Part frame: Z up from the rim (opening) towards the painted face. Show it with Z up.
+    const pivot = new THREE.Group();
+    scene.add(pivot);
+    const grid = new THREE.GridHelper(400, 20, 0x3a3555, 0x2a2640);
+    grid.rotation.x = Math.PI / 2;
+    scene.add(grid);
+    camera.up.set(0, 0, 1);
+
+    let mesh = null;
+    const loader = new STLLoader();
+    const cache = {};
+
+    function load(side) {
+      document.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.side === side)));
+      document.getElementById('dl-stl').href = `models/swift-mirror-cover-${side}.stl`;
+      document.getElementById('dl-3mf').href = `models/swift-mirror-cover-${side}.3mf`;
+      const show = geo => {
+        if (mesh) pivot.remove(mesh);
+        mesh = new THREE.Mesh(geo, material);
+        pivot.add(mesh);
+        geo.computeBoundingBox();
+        const s = new THREE.Vector3(); geo.boundingBox.getSize(s);
+        document.getElementById('size').textContent = `${s.x.toFixed(0)} × ${s.y.toFixed(0)} × ${s.z.toFixed(0)} mm`;
+        status.textContent = '';
+        if (!camera.userData.placed) { setView(new URLSearchParams(location.search).get('view') || 'iso'); camera.userData.placed = true; }
+      };
+      if (cache[side]) return show(cache[side]);
+      status.textContent = 'Loading model…';
+      loader.load(`models/swift-mirror-cover-${side}.stl`, geo => {
+        geo.computeVertexNormals();
+        cache[side] = geo;
+        show(geo);
+      }, undefined, () => { status.textContent = 'Could not load the model.'; });
+    }
+
+    function setView(name) {
+      const c = new THREE.Vector3(0, 0, 30);
+      const d = 460;
+      const dirs = {
+        front: new THREE.Vector3(0.05, 0.02, 1),     // looking at the painted face
+        inside: new THREE.Vector3(0.0, 0.02, -1),    // looking into the opening
+        side: new THREE.Vector3(-1, 0.0, 0.25),      // along the straight edge
+        iso: new THREE.Vector3(0.75, -0.9, 0.85),
+      };
+      const dir = (dirs[name] || dirs.iso).clone().normalize();
+      controls.target.copy(c);
+      camera.position.copy(c).addScaledVector(dir, d);
+      camera.up.set(0, name === 'front' || name === 'inside' ? -1 : 0, name === 'front' || name === 'inside' ? 0 : 1);
+      controls.update();
+    }
+
+    document.querySelectorAll('[data-side]').forEach(b => b.onclick = () => load(b.dataset.side));
+    document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+
+    function resize() {
+      const w = host.clientWidth, h = host.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(host);
+    resize();
+
+    window.viewer = { camera, controls, setView };
+    renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+    load(new URLSearchParams(location.search).get('side') || 'left');
+  </script>
+</body>
+</html>
