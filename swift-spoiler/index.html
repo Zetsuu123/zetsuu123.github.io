@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swift mk2 roof spoiler</title>
+<meta name="claude:search" content="An interactive 3D model of the genuine Suzuki Swift 2005-2010 (mk2) roof spoiler, part 990E0-62J85-000, reconstructed from photos of the real part. Turn it around, look underneath, try paint colours, and see its estimated size, mounting points and a five-piece split for 3D printing. A parts sheet with a 3D turntable, spec table, files and sources.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,600;125,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, exact parts sheet; facts first, estimates flagged once.
+   IDEA: the moulded label plate under the real spoiler (part name, type number) as the title plate.
+   PICTURE: the spoiler itself on a lit turntable, large, in primer as supplied, with paint to try.
+   COLOUR and TYPE: white (charcoal at night), Suzuki red accent, primer beige model; Archivo wide for titles.
+   LAYOUT: plate title, full-width stage with view and paint controls, then part facts beside model specs, files, notes, sources. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#15171b,#eceef2);--muted:light-dark(#5a606a,#a3a9b3);--line:light-dark(#e2e4e8,#2a2d34);--stage:light-dark(#eef0f3,#1a1c21);--red:#d3101f;--chip:light-dark(#ffffffd9,#121316d9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
+.plate{border:2px solid var(--ink);border-radius:14px;padding:14px 20px;width:fit-content;max-width:100%}
+h1{font:800 clamp(30px,4.6vw,50px)/1.05 Archivo,system-ui,sans-serif;font-stretch:125%;margin:0;text-wrap:balance}
+h1 small{display:block;font-weight:400;font-stretch:100%;font-size:.42em;color:var(--muted);margin-top:6px;letter-spacing:0}
+.lede{max-width:68ch;margin:18px 0 0;font-size:17px}
+.lede b{color:var(--red)}
+.stage{background:var(--stage);border-block:1px solid var(--line)}
+.fig{position:relative;height:clamp(340px,60vh,660px);max-width:1400px;margin:0 auto;touch-action:none}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.fig>canvas:active{cursor:grabbing}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px;text-align:center;padding:16px;pointer-events:none}
+.chip{position:absolute;left:12px;bottom:12px;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip:empty{display:none}
+.controls{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center;max-width:1240px;margin:0 auto;padding:14px max(5vw,16px) 18px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 15px/1 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.sw{width:44px;padding:0;display:grid;place-items:center}
+.sw i{width:24px;height:24px;border-radius:50%;border:1px solid light-dark(#0003,#fff6);display:block}
+.paintname{font-size:14px;color:var(--muted);margin-left:6px;align-self:center;white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{font:800 24px/1.15 Archivo,system-ui,sans-serif;font-stretch:112%;margin:0 0 14px}
+h3{font-size:17px;margin:26px 0 8px}
+dl{margin:0;display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);border-top:1px solid var(--line)}
+dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--muted);padding-right:12px}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dt{border:0;padding-bottom:0}dd{padding-top:2px}}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:400;padding-right:12px}
+td.n{text-align:right;white-space:nowrap}
+.note{color:var(--muted);font-size:14px;margin:10px 0 0}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.files a{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;min-height:44px}
+.files a:hover{border-color:var(--ink)}
+.files span{color:var(--muted);font-size:14px}
+ul.plain{padding-left:1.1em;margin:0}ul.plain li{margin:6px 0}
+.src li{font-size:15px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="plate">
+    <h1>Rear upper spoiler 990E0-62J85-000<small>Suzuki Swift 2005–2010 (mk2), 3- and 5-door: genuine accessory roof spoiler</small></h1>
+  </div>
+  <p class="lede">This is Suzuki's own roof spoiler for the second-generation Swift, rebuilt as a 3D model from photos of the real part. The shape follows the genuine part. <b>The sizes are my estimates</b>, because Suzuki publishes no drawing. Measure your car before you print, cut or drill.</p>
+</div></header>
+
+<section class="stage" aria-label="3D model">
+  <div class="fig" id="fig"><div id="load">Loading the 3D model…</div><div class="chip" id="dims"></div></div>
+</section>
+<div class="controls">
+  <div class="seg" role="group" aria-label="Camera">
+    <button id="v-rear" data-view="rear" aria-pressed="true">Rear ¾</button>
+    <button data-view="top" aria-pressed="false">Top</button>
+    <button data-view="side" aria-pressed="false">Side</button>
+    <button data-view="under" aria-pressed="false">Underside</button>
+    <button id="spin" aria-pressed="false">Turntable</button>
+  </div>
+  <div class="seg" role="group" aria-label="Paint" id="paints"></div>
+</div>
+
+<main class="band"><div class="wrap grid">
+  <section>
+    <h2>The genuine part</h2>
+    <dl>
+      <dt>Part number</dt><dd>990E0-62J85-000</dd>
+      <dt>Name on the part</dt><dd>“Rear upper spoiler”, moulded into a label plate under the centre</dd>
+      <dt>Maker</dt><dd>Polytec Holden, polyurethane moulding (the label carries their number 00232197)</dd>
+      <dt>Fits</dt><dd>Swift mk2 hatchback, 3- and 5-door (RS/ZC chassis, 2005–2010). Suzuki's catalogue lists it for model years 05–06 and 07–08 and alongside the Swift Sport range</dd>
+      <dt>Supplied</dt><dd>Primed, for painting in the body colour</dd>
+      <dt>Fixing</dt><dd>Bonded to the car. A UK dealer specifies bonding adhesive 990E0-62J00-GLU. Under each end pod there is a flat pad with a locating peg and a fixing hole</dd>
+      <dt>Related number</dt><dd>A UK dealer sells a primed rear upper spoiler for the same 3- and 5-door cars as 9904A-00316-000. I couldn't confirm whether that number replaced 990E0-62J85-000</dd>
+      <dt>Availability</dt><dd>Sold out at Italian dealers: new stock is scarce, but used ones turn up from breakers</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>The model</h2>
+    <table id="spec"><tbody><tr><td>Loading…</td></tr></tbody></table>
+    <p class="note">These dimensions are estimates, scaled from photos and from a 118 cm aftermarket copy of this design. Every value can be changed at the top of <code>build_spoiler.py</code>.</p>
+    <h3>Split for 3D printing</h3>
+    <table id="parts"><tbody></tbody></table>
+    <p class="note">Each joint has two Ø4.2 mm holes for 4 mm dowels, 12 mm deep on each side. Every piece fits a 256 mm bed.</p>
+  </section>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Files</h2>
+  <ul class="files" id="files"></ul>
+  <div class="grid" style="margin-top:clamp(24px,4vw,48px)">
+    <section>
+      <h2>Before you fit it</h2>
+      <ul class="plain">
+        <li>Measure across your roof's rear edge, between the outer edges of the black D-pillars. If it isn't 1120 mm, change <code>span</code> and run the script again.</li>
+        <li>The pads follow a roof crown of 38 mm (<code>droop</code>). Check the fit on the car with a test print of the end pieces.</li>
+        <li>On a car, print in ASA (or ABS) for heat and sunlight. Use four or more walls and 15–20% infill. PLA softens on a hot roof.</li>
+        <li>Glue the pieces with epoxy and dowels, then fill, sand, prime and paint as you would the real part.</li>
+        <li>Check the positions of the pegs and holes against your tailgate before you drill anything.</li>
+      </ul>
+    </section>
+    <section class="src">
+      <h2>Sources</h2>
+      <ul class="plain">
+        <li><a href="https://suzuki.pl/old-pdf/auto/akcesoria/swift-2008.pdf">Suzuki Poland, Swift accessories catalogue 2008</a>: roof spoiler 990E0-62J85-000, 3- and 5-door, primed</li>
+        <li><a href="https://auto.suzuki.it/accessori/7928/popup-foto.aspx">Suzuki Italy accessory page</a>: rear upper spoiler for Swift GL, GL2, 4x4 and diesel, with a photo of it fitted</li>
+        <li><a href="https://www.autoricambiservice.com/carrozzeria-posteriore/spoiler-alettone/990e0-62j85-spoiler-posteriore-suzuki-swift-1-3-d-51kw-5m-5p-2006-ricambio-usato_530552">Used part from a 2006 Swift</a>: photos of the shape and of the moulded label</li>
+        <li><a href="https://www.drauto.parts/carrozzeria/73840-spoiler-posteriore.html">New genuine part (sold out)</a>: photos of the unpainted part, its underside and the fitting kit</li>
+        <li><a href="https://www.glynhopkinpartsonline.co.uk/products/suzuki-swift-rear-tailgate-upper-spoiler-primed-2008-2010-9904a-00316-000">Glyn Hopkin Suzuki parts</a>: 9904A-00316-000 and adhesive 990E0-62J00-GLU</li>
+        <li><a href="https://www.amazon.co.uk/Roof-spoiler-Swift-II-2005-2010/dp/B00DP5KMIW">Motordrome roof spoiler for the Swift II</a>: 118 cm long, used to check the span</li>
+      </ul>
+    </section>
+  </div>
+</div></section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const MODEL = 'models/swift-mk2-roof-spoiler-990E0-62J85.glb';
+const REPO = 'https://github.com/Zetsuu123/zetsuu123.github.io/';
+const BRANCH = 'ccr-23a01925-hinjnu';
+const onPages = location.hostname.endsWith('github.io');
+const fileUrl = p => onPages ? p : `${REPO}raw/${BRANCH}/swift-spoiler/${p}`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mm = v => `${Math.round(v).toLocaleString('en-GB')} mm`;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const PAINTS = [
+  { name: 'Primer, as supplied', hex: '#cfc09a', rough: 0.7, coat: 0, metal: 0 },
+  { name: 'Red', hex: '#b0141c', rough: 0.35, coat: 1, metal: 0 },
+  { name: 'White', hex: '#efefea', rough: 0.35, coat: 1, metal: 0 },
+  { name: 'Silver', hex: '#b7bbc0', rough: 0.3, coat: 1, metal: 0.7 },
+  { name: 'Black', hex: '#141518', rough: 0.3, coat: 1, metal: 0.2 },
+  { name: 'Blue', hex: '#1d4c9c', rough: 0.3, coat: 1, metal: 0.4 },
+  { name: 'Yellow', hex: '#f0c000', rough: 0.35, coat: 1, metal: 0 },
+];
+
+/* ---------- files ---------- */
+const FILES = [
+  ['models/swift-mk2-roof-spoiler-990E0-62J85.stl', 'Whole spoiler, STL', 'For slicers and CAD'],
+  ['models/swift-mk2-roof-spoiler-990E0-62J85.glb', 'Whole spoiler, GLB', 'For Blender, the web and AR'],
+  ...[1, 2, 3, 4, 5].map(i => [`models/print/part-${i}-of-5.stl`, `Print piece ${i} of 5, STL`, i === 1 || i === 5 ? 'End piece with pod' : 'Blade piece']),
+  ['build_spoiler.py', 'Generator script', 'Python: change the sizes and rebuild'],
+  ['models/report.json', 'Build report', 'All sizes and mounting points'],
+];
+document.getElementById('files').innerHTML = FILES.map(([p, t, s]) => {
+  const href = p.endsWith('.py') && !onPages ? `${REPO}blob/${BRANCH}/swift-spoiler/${p}` : fileUrl(p);
+  return `<li><a href="${esc(href)}"><b>${esc(t)}</b><span>${esc(s)}</span></a></li>`;
+}).join('');
+
+/* ---------- specs ---------- */
+fetch('models/report.json').then(r => r.json()).then(r => {
+  const s = r.size_mm, p = r.params;
+  document.getElementById('dims').textContent = `${Math.round(s.width_x)} × ${Math.round(s.depth_y)} × ${Math.round(s.height_z)} mm (est.)`;
+  const rows = [
+    ['Width, tip to tip', mm(s.width_x)], ['Depth, front to back', mm(s.depth_y)], ['Height, with roof crown', mm(s.height_z)],
+    ['Blade depth at centre', mm(p.chord)], ['Blade thickness', mm(p.chord * p.thickness)],
+    ['End pod height', mm(p.pod_height)], ['Pod reach forward of blade', mm(p.pod_forward)],
+    ['Blade clearance over tailgate', mm(p.lift)], ['Roof crown followed', mm(p.droop)],
+    ['Locating pegs', `Ø${p.peg_d} × ${p.peg_len} mm, 2`], ['Fixing holes', `Ø${p.hole_d} × ${p.hole_depth} mm, 2`],
+    ['Solid volume', `${(r.volume_cm3 / 1000).toFixed(2)} L`],
+  ];
+  document.querySelector('#spec tbody').innerHTML = rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td class="n">${esc(v)}</td></tr>`).join('');
+  if (r.print) document.querySelector('#parts tbody').innerHTML = r.print.parts.map((q, i) =>
+    `<tr><th>Piece ${i + 1}</th><td class="n">${q.size_mm.map(v => Math.round(v)).join(' × ')} mm</td></tr>`).join('');
+}).catch(() => { document.querySelector('#spec tbody').innerHTML = '<tr><td>The size report could not be loaded.</td></tr>'; });
+
+/* ---------- 3D ---------- */
+const fig = document.getElementById('fig'), load = document.getElementById('load');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+catch (e) { load.textContent = 'This browser cannot show 3D (WebGL is off). The files below still work.'; }
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.95;
+  fig.prepend(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.38;
+  const camera = new THREE.PerspectiveCamera(28, 1, 10, 30000);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.minDistance = 300; controls.maxDistance = 6000;
+  controls.autoRotateSpeed = 1.4;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x6d727c, 0.35));
+  const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5);
+  fill.position.set(-900, 300, 900); scene.add(fill);
+  const sun = new THREE.DirectionalLight(0xfff6ea, 3.0);
+  sun.position.set(700, 1400, -500); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -900, right: 900, top: 900, bottom: -900, near: 100, far: 4000 });
+  sun.shadow.radius = 4;
+  scene.add(sun);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(8000, 8000), new THREE.ShadowMaterial({ opacity: 0.2 }));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+  const mat = new THREE.MeshPhysicalMaterial({ clearcoatRoughness: 0.08 });
+  const paintBox = document.getElementById('paints');
+  paintBox.innerHTML = PAINTS.map((p, i) =>
+    `<button class="sw" data-paint="${i}" aria-pressed="${i === 0}" aria-label="${esc(p.name)}" title="${esc(p.name)}"><i style="background:${p.hex}"></i></button>`).join('')
+    + `<span class="paintname" id="paintname"></span>`;
+  const setPaint = i => {
+    const p = PAINTS[i];
+    mat.color.set(p.hex); mat.roughness = p.rough; mat.clearcoat = p.coat; mat.metalness = p.metal; mat.needsUpdate = true;
+    paintBox.querySelectorAll('[data-paint]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.paint === i)));
+    document.getElementById('paintname').textContent = p.name;
+  };
+  paintBox.addEventListener('click', e => { const b = e.target.closest('[data-paint]'); if (b) setPaint(+b.dataset.paint); });
+  setPaint(0);
+
+  const center = new THREE.Vector3();
+  // glTF axes: X across the car (right), Y up, +Z towards the front of the car.
+  const VIEWS = { rear: [820, 560, -1250], top: [0, 1700, 40], side: [1450, 110, 160], under: [700, -760, -950] };
+  let anim = null;
+  // Narrow screens: step back so the whole 1.1 m width stays in frame.
+  const fit = name => new THREE.Vector3(...VIEWS[name]).multiplyScalar(Math.max(1, 1.75 / camera.aspect));
+  const setView = name => {
+    const to = center.clone().add(fit(name));
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
+    if (reduce) { camera.position.copy(to); controls.target.copy(center); return; }
+    anim = { from: camera.position.clone(), to, t0: performance.now() };
+  };
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  const spin = document.getElementById('spin');
+  spin.addEventListener('click', () => {
+    controls.autoRotate = !controls.autoRotate;
+    spin.setAttribute('aria-pressed', String(controls.autoRotate));
+  });
+
+  const resize = () => {
+    const w = fig.clientWidth, h = fig.clientHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
+  const ro = new ResizeObserver(resize); ro.observe(fig); resize();
+
+  new GLTFLoader().load(MODEL, gltf => {
+    gltf.scene.traverse(o => {
+      if (!o.isMesh) return;
+      o.geometry = toCreasedNormals(o.geometry, THREE.MathUtils.degToRad(32));
+      o.material = mat; o.castShadow = true; o.receiveShadow = true;
+    });
+    scene.add(gltf.scene);
+    const box = new THREE.Box3().setFromObject(gltf.scene);
+    box.getCenter(center);
+    ground.position.y = box.min.y - 0.5;
+    controls.target.copy(center);
+    camera.position.copy(center).add(fit('rear'));
+    load.remove();
+  }, x => {
+    if (x.total) load.textContent = `Loading the 3D model… ${(x.loaded / 1e6).toFixed(1)} of ${(x.total / 1e6).toFixed(1)} MB`;
+    else load.textContent = `Loading the 3D model… ${(x.loaded / 1e6).toFixed(1)} MB`;
+  }, () => { load.textContent = 'The 3D model could not be loaded. The files below still work.'; });
+
+  renderer.setAnimationLoop(now => {
+    if (anim) {
+      const k = Math.min((now - anim.t0) / 650, 1), e = 1 - (1 - k) ** 3;
+      camera.position.lerpVectors(anim.from, anim.to, e); controls.target.copy(center);
+      if (k === 1) anim = null;
+    }
+    controls.update();
+    renderer.render(scene, camera);
+  });
+}
+</script>
+</body>
+</html>

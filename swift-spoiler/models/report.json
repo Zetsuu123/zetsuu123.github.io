@@ -1,0 +1,114 @@
+{
+  "part": "990E0-62J85-000",
+  "params": {
+    "span": 1120.0,
+    "chord": 170.0,
+    "thickness": 0.13,
+    "te": 3.0,
+    "lift": 24.0,
+    "angle": -5.0,
+    "kick": 6.0,
+    "bow": 36.0,
+    "droop": 38.0,
+    "pod_start": 0.7,
+    "fillet": 0.07,
+    "pod_forward": 55.0,
+    "pod_height": 56.0,
+    "crease": 0.09,
+    "tip": 105.0,
+    "peg_d": 8.0,
+    "peg_len": 9.0,
+    "hole_d": 6.0,
+    "hole_depth": 14.0,
+    "dowel_d": 4.2,
+    "dowel_depth": 12.0
+  },
+  "size_mm": {
+    "width_x": 1120.0,
+    "depth_y": 250.3,
+    "height_z": 76.2
+  },
+  "volume_cm3": 4280.2,
+  "triangles": 133218,
+  "mounts": [
+    {
+      "kind": "peg",
+      "x": -448.0,
+      "y": -10.5,
+      "z": -24.3
+    },
+    {
+      "kind": "hole",
+      "x": -487.2,
+      "y": -1.2,
+      "z": -28.8
+    },
+    {
+      "kind": "peg",
+      "x": 448.0,
+      "y": -10.5,
+      "z": -24.3
+    },
+    {
+      "kind": "hole",
+      "x": 487.2,
+      "y": -1.2,
+      "z": -28.8
+    }
+  ],
+  "print": {
+    "cuts_x": [
+      -336.0,
+      -112.0,
+      112.0,
+      336.0
+    ],
+    "parts": [
+      {
+        "file": "part-1-of-5.stl",
+        "size_mm": [
+          224.0,
+          237.4,
+          67.1
+        ],
+        "volume_cm3": 1194.9
+      },
+      {
+        "file": "part-2-of-5.stl",
+        "size_mm": [
+          224.0,
+          181.5,
+          38.0
+        ],
+        "volume_cm3": 629.3
+      },
+      {
+        "file": "part-3-of-5.stl",
+        "size_mm": [
+          224.0,
+          171.4,
+          27.3
+        ],
+        "volume_cm3": 629.3
+      },
+      {
+        "file": "part-4-of-5.stl",
+        "size_mm": [
+          224.0,
+          181.5,
+          38.0
+        ],
+        "volume_cm3": 629.3
+      },
+      {
+        "file": "part-5-of-5.stl",
+        "size_mm": [
+          224.0,
+          237.4,
+          67.1
+        ],
+        "volume_cm3": 1194.9
+      }
+    ]
+  }
+}
