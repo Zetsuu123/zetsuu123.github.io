@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Swift mk2 roof spoiler</title>
-<meta name="claude:search" content="An interactive 3D model of the genuine Suzuki Swift 2005-2010 (mk2) roof spoiler, part 990E0-62J85-000, reconstructed from photos of the real part. Turn it around, look underneath, try paint colours, and see its estimated size, mounting points and a five-piece split for 3D printing. A parts sheet with a 3D turntable, spec table, files and sources.">
+<meta name="claude:search" content="An interactive 3D model of the genuine Suzuki Swift 2005-2010 (mk2) roof spoiler, part 990E0-62J85-000, reconstructed from photos of the real part. Turn it around, look underneath, try paint colours, and see its size, mounting points and six support-free pieces ready to print on a Creality K1C. A parts sheet with a 3D turntable, spec table, print files and sources.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,6 +54,8 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-weight:400;padding-right:12px}
 td.n{text-align:right;white-space:nowrap}
+small.b{display:block;font-size:13px;color:var(--muted);font-weight:400}
+td.n small.b{white-space:normal}
 .note{color:var(--muted);font-size:14px;margin:10px 0 0}
 .files{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:0;padding:0;list-style:none}
 .files a{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;min-height:44px}
@@ -69,7 +71,7 @@ ul.plain{padding-left:1.1em;margin:0}ul.plain li{margin:6px 0}
   <div class="plate">
     <h1>Rear upper spoiler 990E0-62J85-000<small>Suzuki Swift 2005–2010 (mk2), 3- and 5-door: genuine accessory roof spoiler</small></h1>
   </div>
-  <p class="lede">This is Suzuki's own roof spoiler for the second-generation Swift, rebuilt as a 3D model from photos of the real part. The shape follows the genuine part. <b>The sizes are my estimates</b>, because Suzuki publishes no drawing. Measure your car before you print, cut or drill.</p>
+  <p class="lede">This is Suzuki's own roof spoiler for the second-generation Swift, rebuilt as a 3D model from photos of the real part. Suzuki publishes no drawing. The length (1070 mm) and depths (135 mm at the centre, 165 mm at the ends) come from a measured Japanese copy of this spoiler, and photos of the genuine part match those proportions to within 3%. <b>The heights are my estimates.</b> Hold a printed end cap against your car before you print the rest.</p>
 </div></header>
 
 <section class="stage" aria-label="3D model">
@@ -103,10 +105,10 @@ ul.plain{padding-left:1.1em;margin:0}ul.plain li{margin:6px 0}
   <section>
     <h2>The model</h2>
     <table id="spec"><tbody><tr><td>Loading…</td></tr></tbody></table>
-    <p class="note">These dimensions are estimates, scaled from photos and from a 118 cm aftermarket copy of this design. Every value can be changed at the top of <code>build_spoiler.py</code>.</p>
-    <h3>Split for 3D printing</h3>
+    <p class="note">Every value can be changed at the top of <code>build_spoiler.py</code>. Run it again and the pieces and plates are rebuilt to fit.</p>
+    <h3 id="k1c">Pieces for a Creality K1C</h3>
     <table id="parts"><tbody></tbody></table>
-    <p class="note">Each joint has two Ø4.2 mm holes for 4 mm dowels, 12 mm deep on each side. Every piece fits a 256 mm bed.</p>
+    <p class="note" id="plates"></p>
   </section>
 </div></main>
 
@@ -117,10 +119,10 @@ ul.plain{padding-left:1.1em;margin:0}ul.plain li{margin:6px 0}
     <section>
       <h2>Before you fit it</h2>
       <ul class="plain">
-        <li>Measure across your roof's rear edge, between the outer edges of the black D-pillars. If it isn't 1120 mm, change <code>span</code> and run the script again.</li>
-        <li>The pads follow a roof crown of 38 mm (<code>droop</code>). Check the fit on the car with a test print of the end pieces.</li>
-        <li>On a car, print in ASA (or ABS) for heat and sunlight. Use four or more walls and 15–20% infill. PLA softens on a hot roof.</li>
-        <li>Glue the pieces with epoxy and dowels, then fill, sand, prime and paint as you would the real part.</li>
+        <li>Print one end cap first (piece 1 or 6, about 107 mm tall) and hold it on the roof corner. If the reach or height is off, change <code>span</code>, <code>pod_height</code> or <code>droop</code> and run the script again.</li>
+        <li>Load each plate's 3MF into Creality Print. The pieces are already placed upright, standing on a cut face. Don't lay them down.</li>
+        <li>K1C settings: ASA (the K1C is enclosed) or PETG, 0.2 mm layers, 4 walls, 15% gyroid infill and a 5 mm brim. No supports are needed: the only overhang is the 9 mm locating peg on each end cap, which prints sideways. Set elephant-foot compensation to about 0.15 mm so the joints close flat. PLA softens on a hot roof.</li>
+        <li>Glue the joints with epoxy and the 4 mm dowel pins: 10 are needed, and the pin file has 12. Then fill, sand, prime and paint as you would the real part.</li>
         <li>Check the positions of the pegs and holes against your tailgate before you drill anything.</li>
       </ul>
     </section>
@@ -132,7 +134,8 @@ ul.plain{padding-left:1.1em;margin:0}ul.plain li{margin:6px 0}
         <li><a href="https://www.autoricambiservice.com/carrozzeria-posteriore/spoiler-alettone/990e0-62j85-spoiler-posteriore-suzuki-swift-1-3-d-51kw-5m-5p-2006-ricambio-usato_530552">Used part from a 2006 Swift</a>: photos of the shape and of the moulded label</li>
         <li><a href="https://www.drauto.parts/carrozzeria/73840-spoiler-posteriore.html">New genuine part (sold out)</a>: photos of the unpainted part, its underside and the fitting kit</li>
         <li><a href="https://www.glynhopkinpartsonline.co.uk/products/suzuki-swift-rear-tailgate-upper-spoiler-primed-2008-2010-9904a-00316-000">Glyn Hopkin Suzuki parts</a>: 9904A-00316-000 and adhesive 990E0-62J00-GLU</li>
-        <li><a href="https://www.amazon.co.uk/Roof-spoiler-Swift-II-2005-2010/dp/B00DP5KMIW">Motordrome roof spoiler for the Swift II</a>: 118 cm long, used to check the span</li>
+        <li><a href="https://store.shopping.yahoo.co.jp/jiatentusp2/20230607163812-00129.html">Roof spoiler for the ZC11S/ZC21S Swift (Yahoo! Shopping Japan)</a>: 1070 mm long, 165 mm deep at the ends and 135 mm at the centre</li>
+        <li><a href="https://store.creality.com/eu/products/k1c-3d-printer-for-turkey">Creality K1C</a>: build volume 220 × 220 × 250 mm</li>
       </ul>
     </section>
   </div>
@@ -169,7 +172,10 @@ const PAINTS = [
 const FILES = [
   ['models/swift-mk2-roof-spoiler-990E0-62J85.stl', 'Whole spoiler, STL', 'For slicers and CAD'],
   ['models/swift-mk2-roof-spoiler-990E0-62J85.glb', 'Whole spoiler, GLB', 'For Blender, the web and AR'],
-  ...[1, 2, 3, 4, 5].map(i => [`models/print/part-${i}-of-5.stl`, `Print piece ${i} of 5, STL`, i === 1 || i === 5 ? 'End piece with pod' : 'Blade piece']),
+  ['models/print/plate-1-of-2.3mf', 'K1C plate 1 of 2, 3MF', 'Pieces 1, 2 and 5, placed upright'],
+  ['models/print/plate-2-of-2.3mf', 'K1C plate 2 of 2, 3MF', 'Pieces 3, 4 and 6, placed upright'],
+  ...[1, 2, 3, 4, 5, 6].map(i => [`models/print/piece-${i}-of-6.stl`, `Piece ${i} of 6, STL`, i === 1 || i === 6 ? 'End cap with pad, peg and hole' : i === 2 || i === 5 ? 'Pod and blade' : 'Centre blade']),
+  ['models/print/dowel-pins-x12.stl', 'Dowel pins, STL', '12 pins, Ø3.9 × 23.5 mm, lying flat'],
   ['build_spoiler.py', 'Generator script', 'Python: change the sizes and rebuild'],
   ['models/report.json', 'Build report', 'All sizes and mounting points'],
 ];
@@ -181,18 +187,31 @@ document.getElementById('files').innerHTML = FILES.map(([p, t, s]) => {
 /* ---------- specs ---------- */
 fetch('models/report.json').then(r => r.json()).then(r => {
   const s = r.size_mm, p = r.params;
-  document.getElementById('dims').textContent = `${Math.round(s.width_x)} × ${Math.round(s.depth_y)} × ${Math.round(s.height_z)} mm (est.)`;
+  document.getElementById('dims').textContent = `${Math.round(s.width_x)} × ${Math.round(s.depth_y)} × ${Math.round(s.height_z)} mm`;
+  const SRC = 'from the measured copy', EST = 'estimate';
   const rows = [
-    ['Width, tip to tip', mm(s.width_x)], ['Depth, front to back', mm(s.depth_y)], ['Height, with roof crown', mm(s.height_z)],
-    ['Blade depth at centre', mm(p.chord)], ['Blade thickness', mm(p.chord * p.thickness)],
-    ['End pod height', mm(p.pod_height)], ['Pod reach forward of blade', mm(p.pod_forward)],
-    ['Blade clearance over tailgate', mm(p.lift)], ['Roof crown followed', mm(p.droop)],
-    ['Locating pegs', `Ø${p.peg_d} × ${p.peg_len} mm, 2`], ['Fixing holes', `Ø${p.hole_d} × ${p.hole_depth} mm, 2`],
-    ['Solid volume', `${(r.volume_cm3 / 1000).toFixed(2)} L`],
+    ['Length, tip to tip', mm(s.width_x), SRC], ['Depth at the centre', mm(r.depth_centre_mm), SRC],
+    ['Depth at the ends', mm(r.depth_ends_mm), SRC], ['Overall depth, with the curve', mm(s.depth_y), 'from the photos'],
+    ['Height, with roof crown', mm(s.height_z), EST], ['End pod height', mm(p.pod_height), EST],
+    ['Blade thickness', mm(p.chord * p.thickness), EST], ['Blade clearance over tailgate', mm(p.lift), EST],
+    ['Roof crown followed', mm(p.droop), EST],
+    ['Locating pegs', `Ø${p.peg_d} × ${p.peg_len} mm, 2`, EST], ['Fixing holes', `Ø${p.hole_d} × ${p.hole_depth} mm, 2`, EST],
   ];
-  document.querySelector('#spec tbody').innerHTML = rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td class="n">${esc(v)}</td></tr>`).join('');
-  if (r.print) document.querySelector('#parts tbody').innerHTML = r.print.parts.map((q, i) =>
-    `<tr><th>Piece ${i + 1}</th><td class="n">${q.size_mm.map(v => Math.round(v)).join(' × ')} mm</td></tr>`).join('');
+  document.querySelector('#spec tbody').innerHTML = rows.map(([k, v, b]) =>
+    `<tr><th>${esc(k)}<small class="b">${esc(b)}</small></th><td class="n">${esc(v)}</td></tr>`).join('');
+  const pr = r.print;
+  if (pr) {
+    const bed = pr.bed_mm.map(Math.round).join(' × ');
+    document.getElementById('k1c').textContent = `Pieces for a ${pr.printer} (${bed} mm)`;
+    document.querySelector('#parts tbody').innerHTML = pr.pieces.map((q, i) => {
+      const kind = i === 0 || i === pr.pieces.length - 1 ? 'end cap' : (q.footprint_mm[1] > 40 ? 'pod and blade' : 'centre blade');
+      return `<tr><th>Piece ${i + 1}<small class="b">${esc(kind)}, stands on ${esc(q.stands_on)}</small></th>` +
+        `<td class="n">${Math.round(q.print_height_mm)} mm tall<small class="b">${q.footprint_mm.map(Math.round).join(' × ')} mm base</small></td></tr>`;
+    }).join('');
+    document.getElementById('plates').textContent =
+      pr.plates.map((pl, k) => `Plate ${k + 1}: ${pl.pieces.map(n => n.split('-')[1]).join(', ')}`).join('. ') +
+      `. Each joint has two Ø${pr.dowels.hole_d} mm holes, ${pr.dowels.depth_each_side} mm deep on each side, for the 4 mm dowel pins.`;
+  }
 }).catch(() => { document.querySelector('#spec tbody').innerHTML = '<tr><td>The size report could not be loaded.</td></tr>'; });
 
 /* ---------- 3D ---------- */

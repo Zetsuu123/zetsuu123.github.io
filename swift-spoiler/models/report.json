@@ -1,114 +1,191 @@
 {
   "part": "990E0-62J85-000",
   "params": {
-    "span": 1120.0,
-    "chord": 170.0,
+    "span": 1070.0,
+    "chord": 135.0,
+    "chord_taper": 0.05,
     "thickness": 0.13,
     "te": 3.0,
-    "lift": 24.0,
+    "lift": 22.0,
     "angle": -5.0,
-    "kick": 6.0,
-    "bow": 36.0,
-    "droop": 38.0,
-    "pod_start": 0.7,
-    "fillet": 0.07,
-    "pod_forward": 55.0,
-    "pod_height": 56.0,
-    "crease": 0.09,
-    "tip": 105.0,
+    "kick": 5.0,
+    "bow": 15.0,
+    "droop": 35.0,
+    "pod_start": 0.72,
+    "fillet": 0.045,
+    "pod_forward": 34.0,
+    "pod_height": 50.0,
+    "crease": 0.08,
+    "tip": 110.0,
+    "tip_center": 0.45,
     "peg_d": 8.0,
     "peg_len": 9.0,
+    "peg_at": [
+      0.84,
+      0.3
+    ],
     "hole_d": 6.0,
     "hole_depth": 14.0,
+    "hole_at": [
+      0.9,
+      0.4
+    ],
     "dowel_d": 4.2,
     "dowel_depth": 12.0
   },
   "size_mm": {
-    "width_x": 1120.0,
-    "depth_y": 250.3,
-    "height_z": 76.2
+    "width_x": 1070.0,
+    "depth_y": 178.6,
+    "height_z": 70.4
   },
-  "volume_cm3": 4280.2,
-  "triangles": 133218,
+  "depth_centre_mm": 135.0,
+  "depth_ends_mm": 164.7,
+  "volume_cm3": 2589.7,
+  "triangles": 133190,
   "mounts": [
     {
       "kind": "peg",
-      "x": -448.0,
-      "y": -10.5,
-      "z": -24.3
+      "x": -449.4,
+      "y": 5.3,
+      "z": -24.4
     },
     {
       "kind": "hole",
-      "x": -487.2,
-      "y": -1.2,
-      "z": -28.8
+      "x": -481.5,
+      "y": 20.4,
+      "z": -26.4
     },
     {
       "kind": "peg",
-      "x": 448.0,
-      "y": -10.5,
-      "z": -24.3
+      "x": 449.4,
+      "y": 5.3,
+      "z": -24.4
     },
     {
       "kind": "hole",
-      "x": 487.2,
-      "y": -1.2,
-      "z": -28.8
+      "x": 481.5,
+      "y": 20.4,
+      "z": -26.4
     }
   ],
   "print": {
-    "cuts_x": [
-      -336.0,
-      -112.0,
-      112.0,
-      336.0
+    "printer": "Creality K1C",
+    "bed_mm": [
+      220.0,
+      220.0,
+      250.0
     ],
-    "parts": [
+    "margin_mm": 5.0,
+    "cuts_x": [
+      -428.0,
+      -214.0,
+      0.0,
+      214.0,
+      428.0
+    ],
+    "pieces": [
       {
-        "file": "part-1-of-5.stl",
-        "size_mm": [
-          224.0,
-          237.4,
-          67.1
+        "file": "piece-1-of-6.stl",
+        "from_x": -535.0,
+        "to_x": -428.0,
+        "print_height_mm": 107.0,
+        "footprint_mm": [
+          163.3,
+          62.0
         ],
-        "volume_cm3": 1194.9
+        "stands_on": "the face nearer the centre",
+        "overhang_mm2": 152.0,
+        "volume_cm3": 460.0
       },
       {
-        "file": "part-2-of-5.stl",
-        "size_mm": [
-          224.0,
-          181.5,
-          38.0
+        "file": "piece-2-of-6.stl",
+        "from_x": -428.0,
+        "to_x": -214.0,
+        "print_height_mm": 214.0,
+        "footprint_mm": [
+          175.1,
+          53.9
         ],
-        "volume_cm3": 629.3
+        "stands_on": "the face nearer the tip",
+        "overhang_mm2": 28.0,
+        "volume_cm3": 446.5
       },
       {
-        "file": "part-3-of-5.stl",
-        "size_mm": [
-          224.0,
-          171.4,
-          27.3
+        "file": "piece-3-of-6.stl",
+        "from_x": -214.0,
+        "to_x": 0.0,
+        "print_height_mm": 214.0,
+        "footprint_mm": [
+          137.1,
+          24.2
         ],
-        "volume_cm3": 629.3
+        "stands_on": "the face nearer the centre",
+        "overhang_mm2": 28.0,
+        "volume_cm3": 386.7
       },
       {
-        "file": "part-4-of-5.stl",
-        "size_mm": [
-          224.0,
-          181.5,
-          38.0
+        "file": "piece-4-of-6.stl",
+        "from_x": 0.0,
+        "to_x": 214.0,
+        "print_height_mm": 214.0,
+        "footprint_mm": [
+          137.1,
+          24.2
         ],
-        "volume_cm3": 629.3
+        "stands_on": "the face nearer the centre",
+        "overhang_mm2": 28.0,
+        "volume_cm3": 386.7
       },
       {
-        "file": "part-5-of-5.stl",
-        "size_mm": [
-          224.0,
-          237.4,
-          67.1
+        "file": "piece-5-of-6.stl",
+        "from_x": 214.0,
+        "to_x": 428.0,
+        "print_height_mm": 214.0,
+        "footprint_mm": [
+          175.1,
+          53.9
         ],
-        "volume_cm3": 1194.9
+        "stands_on": "the face nearer the tip",
+        "overhang_mm2": 28.0,
+        "volume_cm3": 446.5
+      },
+      {
+        "file": "piece-6-of-6.stl",
+        "from_x": 428.0,
+        "to_x": 535.0,
+        "print_height_mm": 107.0,
+        "footprint_mm": [
+          163.3,
+          62.0
+        ],
+        "stands_on": "the face nearer the centre",
+        "overhang_mm2": 152.0,
+        "volume_cm3": 460.0
       }
-    ]
+    ],
+    "plates": [
+      {
+        "file": "plate-1-of-2.3mf",
+        "pieces": [
+          "piece-2-of-6",
+          "piece-5-of-6",
+          "piece-1-of-6"
+        ]
+      },
+      {
+        "file": "plate-2-of-2.3mf",
+        "pieces": [
+          "piece-6-of-6",
+          "piece-3-of-6",
+          "piece-4-of-6"
+        ]
+      }
+    ],
+    "dowels": {
+      "hole_d": 4.2,
+      "depth_each_side": 12.0,
+      "count": 10,
+      "pin_file": "dowel-pins-x12.stl"
+    }
   }
 }

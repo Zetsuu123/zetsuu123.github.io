@@ -5,13 +5,19 @@ Genuine part: 990E0-62J85-000, "REAR UPPER SPOILER", moulded by Polytec Holden
 in polyurethane, supplied primed for 3- and 5-door Swifts (model years 05-06 and
 07-08 in Suzuki's accessory catalogue).
 
-Suzuki publishes no drawing for this part, so the shape is reconstructed from
-photographs of the genuine part and the sizes are estimates (see PARAMS).
+Suzuki publishes no drawing for this part. Sizes come from the best evidence
+found (sources in README.md):
+  * length 1070 mm, depth 135 mm at the centre and 165 mm at the ends: a
+    Japanese copy of this spoiler for the ZC11S/ZC21S Swift;
+  * the plan-view proportions measured from a top-down photo of a genuine part
+    agree with those figures to within about 3 %;
+  * heights are estimates (no source gives them).
 Measure your car or a real part and change PARAMS, then run again:
 
     pip install numpy trimesh manifold3d
-    python3 build_spoiler.py            # writes models/ next to this file
-    python3 build_spoiler.py --pieces 6 # split into 6 printable parts instead
+    python3 build_spoiler.py                       # model + pieces for a Creality K1C
+    python3 build_spoiler.py --bed 256x256x256      # pieces for another printer
+    python3 build_spoiler.py --params my-car.json   # override PARAMS from JSON
 
 Axes (millimetres): X across the car (+X = right side seen from behind),
 Y along the car (+Y = towards the rear), Z up. Z = 0 is the mounting surface at
@@ -22,6 +28,7 @@ import argparse
 import json
 import math
 import os
+import zipfile
 
 import numpy as np
 import trimesh
@@ -29,26 +36,28 @@ import manifold3d as m3d
 
 PARAMS = {
     # Overall size
-    "span": 1120.0,       # tip to tip, across the car
-    "chord": 170.0,       # blade depth front-to-back at the centre
+    "span": 1070.0,       # tip to tip, across the car
+    "chord": 135.0,       # blade depth front-to-back at the centre
+    "chord_taper": 0.05,  # blade gets this fraction shallower towards the pods
     "thickness": 0.13,    # blade thickness as a fraction of chord
     "te": 3.0,            # trailing-edge thickness (kept printable)
     # Blade attitude
-    "lift": 24.0,         # blade underside above the mounting surface (clears the 3rd brake light)
+    "lift": 22.0,         # blade underside above the mounting surface (clears the 3rd brake light)
     "angle": -5.0,        # blade angle in degrees (negative = rear edge lower)
-    "kick": 6.0,          # upturn of the rear edge (small duck-tail)
-    "bow": 36.0,          # plan-view curve: tips this far forward of the centre
-    "droop": 38.0,        # tips this far below the centre (follows the roof crown)
+    "kick": 5.0,          # upturn of the rear edge (small duck-tail)
+    "bow": 15.0,          # plan-view curve of the front edge: tips this far forward of the centre
+    "droop": 35.0,        # tips this far below the centre (follows the roof crown)
     # End pods (the raised ends that carry the mounting pads)
-    "pod_start": 0.70,    # where the pod begins, as a fraction of half-span
-    "fillet": 0.07,       # width of the concave fillet into the pod (fraction of half-span)
-    "pod_forward": 55.0,  # how far the pod reaches forward of the blade's front edge
-    "pod_height": 56.0,   # pod crown height above the mounting surface
-    "crease": 0.09,       # the pod/blade crease runs outward by this much from front to rear
-    "tip": 105.0,         # length of the rounded tip
-    # Mounting features under each pod
-    "peg_d": 8.0, "peg_len": 9.0,    # locating peg
-    "hole_d": 6.0, "hole_depth": 14.0,  # blind hole for an M6 stud/rivnut or self-tapper
+    "pod_start": 0.72,    # where the pod begins, as a fraction of half-span
+    "fillet": 0.045,      # width of the concave fillet into the pod (fraction of half-span)
+    "pod_forward": 34.0,  # how far the pod reaches forward of the blade's front edge
+    "pod_height": 50.0,   # pod crown height above the mounting surface
+    "crease": 0.08,       # the pod/blade crease runs outward by this much from front to rear
+    "tip": 110.0,         # length of the rounded tip
+    "tip_center": 0.45,   # where (front 0 .. rear 1) the rounded tip closes
+    # Mounting features under each pod (positions: fraction of half-span, fraction of chord)
+    "peg_d": 8.0, "peg_len": 9.0, "peg_at": [0.84, 0.30],         # locating peg
+    "hole_d": 6.0, "hole_depth": 14.0, "hole_at": [0.90, 0.40],   # blind hole for an M6 rivnut/stud or self-tapper
     # Printing split
     "dowel_d": 4.2, "dowel_depth": 12.0,
 }
@@ -91,7 +100,7 @@ class Spoiler:
         y_le_blade = -p["bow"] * t**2
         e = self.ext(t)
         y_le = y_le_blade - e
-        y_te = y_le_blade + c0
+        y_te = y_le_blade + c0 * (1 - p["chord_taper"] * t**2)
         c = y_te - y_le
         y = y_le + xi * c
         # Both profiles live on the local chord, so the fillet zone (where the
@@ -122,25 +131,32 @@ class Spoiler:
         bot = bot_b + (bot_p - bot_b) * w
         return y, top, bot
 
+    def tip_scale(self, t, y, top, bot):
+        """Round the tips: shrink the section towards a point as t -> 1."""
+        p = self.p
+        t_tip = 1 - p["tip"] / self.H
+        if t <= t_tip:
+            return y, top, bot
+        tau = min((t - t_tip) / (1 - t_tip), 1.0)
+        f = math.sqrt(max(1 - tau**2, 0.0))
+        yc, tc, bc = self.section(t, np.array([p["tip_center"]]))
+        zc = 0.5 * (tc[0] + bc[0])
+        g = f**0.55
+        return yc[0] + (y - yc[0]) * f, zc + (top - zc) * g, zc + (bot - zc) * g
+
+    def surface(self, t, xi):
+        """(y, z_top, z_bot) of the finished shape: tips rounded, droop applied."""
+        y, top, bot = self.tip_scale(t, *self.section(t, np.asarray(xi, float)))
+        return y, top + self.drop(t), bot + self.drop(t)
+
     def ring(self, t):
         """Closed cross-section loop (y, z) at station t, with tip rounding."""
         n = STATIONS_XI
         xi = 0.5 * (1 - np.cos(np.linspace(0, math.pi, n)))  # cluster at LE and TE
-        y, top, bot = self.section(t, xi)
+        y, top, bot = self.tip_scale(t, *self.section(t, xi))
         # loop: top from TE to LE, then bottom from just behind LE to TE
         ys = np.concatenate([y[::-1], y[1:]])
         zs = np.concatenate([top[::-1], bot[1:]])
-
-        p = self.p
-        t_tip = 1 - p["tip"] / self.H
-        if t > t_tip:
-            tau = min((t - t_tip) / (1 - t_tip), 1.0)
-            f = math.sqrt(max(1 - tau**2, 0.0))
-            xi_c = 0.18
-            yc = np.interp(xi_c, xi, y)
-            zc = 0.5 * (np.interp(xi_c, xi, top) + np.interp(xi_c, xi, bot))
-            ys = yc + (ys - yc) * f
-            zs = zc + (zs - zc) * f**0.55
         return ys, zs
 
     def center_at(self, t):
@@ -221,45 +237,230 @@ def mounting_features(sp, body):
     p = sp.p
     info = []
     for sgn in (-1, 1):
-        for kind, t, xi in (("peg", 0.80, 0.30), ("hole", 0.87, 0.36)):
-            y, top, bot = sp.section(t, np.array([xi]))
-            x = sgn * t * sp.H
-            z_pad = bot[0] + sp.drop(t)
+        for kind, (t, xi) in (("peg", p["peg_at"]), ("hole", p["hole_at"])):
+            y, top, bot = sp.surface(t, [xi])
+            x, y, z_pad = sgn * t * sp.H, float(y[0]), float(bot[0])
             if kind == "peg":
-                cyl = cylinder(p["peg_d"], p["peg_len"] + 2).translate((x, y[0], z_pad - p["peg_len"]))
-                body = body + cyl
+                body = body + cylinder(p["peg_d"], p["peg_len"] + 2).translate((x, y, z_pad - p["peg_len"]))
             else:
-                cyl = cylinder(p["hole_d"], p["hole_depth"] + 1).translate((x, y[0], z_pad - 1))
-                body = body - cyl
-            info.append({"kind": kind, "x": round(x, 1), "y": round(float(y[0]), 1), "z": round(float(z_pad), 1)})
+                body = body - cylinder(p["hole_d"], p["hole_depth"] + 1).translate((x, y, z_pad - 1))
+            info.append({"kind": kind, "x": round(x, 1), "y": round(y, 1), "z": round(z_pad, 1)})
     return body, info
 
 
-def split_for_print(sp, body, pieces):
-    """Cut along X into equal pieces, with two dowel holes across each joint."""
+def overhang_area(tm, limit=45.0):
+    """Area (mm^2) of downward faces steeper than `limit` degrees from vertical, off the bed."""
+    n = tm.face_normals
+    zc = tm.triangles_center[:, 2]
+    bad = (n[:, 2] < -math.cos(math.radians(limit))) & (zc > tm.bounds[0][2] + 0.4)
+    return float(tm.area_faces[bad].sum())
+
+
+def stand_up(tm, low_face_down):
+    """Turn a piece so the span (X) is vertical and one cut face sits on the bed."""
+    m = tm.copy()
+    ang = -math.pi / 2 if low_face_down else math.pi / 2
+    m.apply_transform(trimesh.transformations.rotation_matrix(ang, [0, 1, 0]))
+    m.apply_translation([0, 0, -m.bounds[0][2]])
+    return m
+
+
+def lay_flat_footprint(tm):
+    """Spin about Z to the smallest footprint; centre on the origin with z from 0."""
+    pts = tm.vertices[:, :2]
+    best = None
+    for a in np.radians(np.arange(0.0, 180.0, 1.0)):
+        c, s = math.cos(a), math.sin(a)
+        q = pts @ np.array([[c, s], [-s, c]])
+        w, d = q.max(0) - q.min(0)
+        if best is None or w * d < best[0]:
+            best = (w * d, a)
+    m = tm.copy()
+    m.apply_transform(trimesh.transformations.rotation_matrix(best[1], [0, 0, 1]))
+    lo, hi = m.bounds
+    if hi[1] - lo[1] > hi[0] - lo[0]:  # long side along X
+        m.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [0, 0, 1]))
+        lo, hi = m.bounds
+    m.apply_translation([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]])
+    return m
+
+
+def orient_for_print(tm):
+    """Stand the piece on whichever cut face leaves the least overhang."""
+    options = []
+    for low in (True, False):
+        m = stand_up(tm, low)
+        on_bed = m.area_faces[(m.triangles_center[:, 2] < 0.4) & (m.face_normals[:, 2] < -0.99)].sum()
+        options.append((round(overhang_area(m), 0), -on_bed, low, m))
+    options.sort(key=lambda o: (o[0], o[1]))
+    oh, _, low, m = options[0]
+    return lay_flat_footprint(m), oh, low
+
+
+def piece(body, lo, hi):
+    return body.trim_by_plane((1, 0, 0), lo).trim_by_plane((-1, 0, 0), -hi)
+
+
+def plan_cuts(sp, body, bed, margin):
+    """Cut the end pods off at their fullest section, then split the middle evenly.
+
+    Standing on that fullest face, each end piece only narrows as it rises, and
+    the neighbouring piece narrows from its pod face into the blade, so both
+    print without supports.
+    """
+    H = sp.H
+    max_len = bed[2] - margin
+    best = None
     p = sp.p
-    cuts = [-sp.H + sp.p["span"] * k / pieces for k in range(1, pieces)]
+    keep_clear = [(p["peg_at"][0] * H, p["peg_d"] / 2 + 8),                          # don't cut the peg
+                  (p["hole_at"][0] * H, p["hole_d"] / 2 + p["dowel_depth"] + 4)]    # nor near the fixing hole
+    for tc in np.arange(0.74, 0.92, 0.01):
+        if (1 - tc) * H > max_len or any(abs(tc * H - x) < r for x, r in keep_clear):
+            continue
+        n_mid = math.ceil(2 * tc * H / max_len)
+        step = 2 * tc * H / n_mid
+        tip = to_trimesh(piece(body, tc * H, H + 1))
+        nxt = to_trimesh(piece(body, tc * H - step, tc * H))
+        oh = orient_for_print(tip)[1] + orient_for_print(nxt)[1]
+        key = (n_mid, oh)
+        if best is None or key < best[0]:
+            best = (key, tc, n_mid)
+    _, tc, n_mid = best
+    step = 2 * tc * H / n_mid
+    return [-tc * H + k * step for k in range(n_mid + 1)]
+
+
+def add_dowel_holes(sp, body, cuts):
+    p = sp.p
+    L = 2 * p["dowel_depth"]
     for xc in cuts:
         t = abs(xc) / sp.H
-        for xi in (0.28, 0.58):
-            y, top, bot = sp.section(t, np.array([xi]))
-            zc = 0.5 * (top[0] + bot[0]) + sp.drop(t)
-            L = 2 * p["dowel_depth"]
-            d = cylinder(p["dowel_d"], L, axis="x").translate((xc - L / 2, y[0], zc))
-            body = body - d
-    parts = []
-    lo = -sp.H - 1
-    for xc in cuts + [sp.H + 1]:
-        piece = body.trim_by_plane((1, 0, 0), lo).trim_by_plane((-1, 0, 0), -xc)
-        parts.append(piece)
-        lo = xc
-    return parts, cuts
+        y, top, bot = sp.surface(t, [0.28, 0.58])
+        for k in range(2):
+            wall = (top[k] - bot[k]) / 2 - p["dowel_d"] / 2
+            assert wall >= 3.0, f"dowel at x={xc:.0f} leaves only {wall:.1f} mm of wall"
+            zc = 0.5 * (top[k] + bot[k])
+            body = body - cylinder(p["dowel_d"], L, axis="x").translate((xc - L / 2, y[k], zc))
+    return body
+
+
+def dowel_pins(count, d=3.9, length=23.5):
+    """Pins lying flat with a 0.4 mm flat underneath, in a grid."""
+    pin = m3d.Manifold.cylinder(length, d / 2, d / 2, 32).rotate((0, 90, 0))
+    pin = pin.trim_by_plane((0, 0, 1), -d / 2 + 0.4).translate((0, 0, d / 2 - 0.4))
+    cols = 6
+    parts = [pin.translate(((i % cols) * (length + 6), (i // cols) * (d + 6), 0)) for i in range(count)]
+    m = to_trimesh(m3d.Manifold.batch_boolean(parts, m3d.OpType.Add))
+    lo, hi = m.bounds
+    m.apply_translation([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]])
+    return m
+
+
+CONTENT_TYPES = ('<?xml version="1.0" encoding="UTF-8"?>'
+                 '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                 '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                 '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>'
+                 '</Types>')
+RELS = ('<?xml version="1.0" encoding="UTF-8"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Target="/3D/3dmodel.model" Id="rel0" '
+        'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
+
+
+def write_3mf(path, items):
+    """Minimal 3MF: one object per piece, placed on the plate (millimetres)."""
+    objects, build = [], []
+    for i, (name, m, (tx, ty)) in enumerate(items, 1):
+        v = "".join(f'<vertex x="{x:.4f}" y="{y:.4f}" z="{z:.4f}"/>' for x, y, z in m.vertices)
+        t = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces)
+        objects.append(f'<object id="{i}" name="{name}" type="model"><mesh><vertices>{v}</vertices>'
+                       f'<triangles>{t}</triangles></mesh></object>')
+        build.append(f'<item objectid="{i}" transform="1 0 0 0 1 0 0 0 1 {tx:.3f} {ty:.3f} 0"/>')
+    model = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+             '<model unit="millimeter" xml:lang="en-US" '
+             'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
+             f'<resources>{"".join(objects)}</resources><build>{"".join(build)}</build></model>')
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", CONTENT_TYPES)
+        z.writestr("_rels/.rels", RELS)
+        z.writestr("3D/3dmodel.model", model)
+
+
+def pack_plates(items, bed, edge=8.0, gap=14.0):
+    """Shelf-pack footprints onto plates. items: (name, mesh). Returns [[(name, mesh, (x, y))]]."""
+    W, D = bed[0] - 2 * edge, bed[1] - 2 * edge
+    order = sorted(items, key=lambda it: -(it[1].bounds[1][0] - it[1].bounds[0][0]))
+    plates = []
+    for name, m in order:
+        w, d = (m.bounds[1] - m.bounds[0])[:2]
+        placed = False
+        for pl in plates:
+            for shelf in pl["shelves"]:
+                if shelf["x"] + w <= W and d <= shelf["h"]:
+                    pl["items"].append((name, m, (edge + shelf["x"] + w / 2, edge + shelf["y"] + d / 2)))
+                    shelf["x"] += w + gap
+                    placed = True
+                    break
+            if not placed and pl["y"] + d <= D:
+                pl["shelves"].append({"x": w + gap, "y": pl["y"], "h": d})
+                pl["items"].append((name, m, (edge + w / 2, edge + pl["y"] + d / 2)))
+                pl["y"] += d + gap
+                placed = True
+            if placed:
+                break
+        if not placed:
+            plates.append({"y": d + gap, "shelves": [{"x": w + gap, "y": 0.0, "h": d}],
+                           "items": [(name, m, (edge + w / 2, edge + d / 2))]})
+    return [pl["items"] for pl in plates]
+
+
+def make_print_set(sp, body, bed, margin, outdir, printer):
+    cuts = plan_cuts(sp, body, bed, margin)
+    drilled = add_dowel_holes(sp, body, cuts)
+    bounds = [-sp.H - 1] + cuts + [sp.H + 1]
+    n = len(bounds) - 1
+    os.makedirs(outdir, exist_ok=True)
+    for f in os.listdir(outdir):
+        if f.endswith((".stl", ".3mf")):
+            os.remove(os.path.join(outdir, f))
+    pieces, info = [], []
+    for i in range(n):
+        tm = to_trimesh(piece(drilled, bounds[i], bounds[i + 1]))
+        assert tm.is_watertight and len(tm.split(only_watertight=False)) == 1
+        m, oh, low = orient_for_print(tm)
+        ext = m.bounds[1] - m.bounds[0]
+        assert ext[0] <= bed[0] - 2 * margin and ext[1] <= bed[1] - 2 * margin and ext[2] <= bed[2] - margin, \
+            f"piece {i + 1} ({ext.round(1)}) does not fit {bed}"
+        name = f"piece-{i + 1}-of-{n}"
+        m.export(os.path.join(outdir, name + ".stl"))
+        pieces.append((name, m))
+        x0, x1 = max(bounds[i], -sp.H), min(bounds[i + 1], sp.H)
+        side = "left" if x1 <= 0 else "right"
+        info.append({"file": name + ".stl", "from_x": round(x0, 1), "to_x": round(x1, 1),
+                     "print_height_mm": round(ext[2], 1), "footprint_mm": [round(ext[0], 1), round(ext[1], 1)],
+                     "stands_on": "the face nearer the centre" if (low == (side == "right")) else "the face nearer the tip",
+                     "overhang_mm2": oh, "volume_cm3": round(m.volume / 1000, 1)})
+    pins = dowel_pins(2 * len(cuts) + 2)
+    pins.export(os.path.join(outdir, f"dowel-pins-x{2 * len(cuts) + 2}.stl"))
+    plates = pack_plates(pieces, bed)
+    plate_info = []
+    for k, items in enumerate(plates, 1):
+        fname = f"plate-{k}-of-{len(plates)}.3mf"
+        write_3mf(os.path.join(outdir, fname), items)
+        plate_info.append({"file": fname, "pieces": [nm for nm, _, _ in items]})
+    return {"printer": printer, "bed_mm": list(bed), "margin_mm": margin,
+            "cuts_x": [round(c, 1) for c in cuts], "pieces": info, "plates": plate_info,
+            "dowels": {"hole_d": sp.p["dowel_d"], "depth_each_side": sp.p["dowel_depth"],
+                       "count": 2 * len(cuts), "pin_file": f"dowel-pins-x{2 * len(cuts) + 2}.stl"}}
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "models"))
-    ap.add_argument("--pieces", type=int, default=5, help="number of printable parts (0 = no split)")
+    ap.add_argument("--bed", default="220x220x250", help="printer volume WxDxH in mm (default: Creality K1C)")
+    ap.add_argument("--printer", default="Creality K1C", help="printer name for the report")
+    ap.add_argument("--margin", type=float, default=5.0, help="clearance kept from the bed edges and top")
+    ap.add_argument("--no-print", action="store_true", help="skip the printable pieces")
     ap.add_argument("--params", help="JSON file overriding PARAMS")
     args = ap.parse_args()
 
@@ -286,31 +487,20 @@ def main():
     gl.export(stem + ".glb")
 
     ext = full.bounds[1] - full.bounds[0]
+    _, top_c, bot_c = sp.surface(0.0, [0.3])
     report = {
         "part": "990E0-62J85-000",
         "params": p,
         "size_mm": {"width_x": round(ext[0], 1), "depth_y": round(ext[1], 1), "height_z": round(ext[2], 1)},
+        "depth_centre_mm": round(p["chord"], 1),
+        "depth_ends_mm": round(p["chord"] * (1 - p["chord_taper"] * 0.8**2) + p["pod_forward"], 1),
         "volume_cm3": round(full.volume / 1000, 1),
         "triangles": int(len(full.faces)),
         "mounts": mounts,
     }
-
-    if args.pieces and args.pieces > 1:
-        pdir = os.path.join(args.out, "print")
-        os.makedirs(pdir, exist_ok=True)
-        for f in os.listdir(pdir):
-            if f.endswith(".stl"):
-                os.remove(os.path.join(pdir, f))
-        parts, cuts = split_for_print(sp, body, args.pieces)
-        report["print"] = {"cuts_x": [round(c, 1) for c in cuts], "parts": []}
-        for i, part in enumerate(parts, 1):
-            tm = to_trimesh(part)
-            assert tm.is_watertight
-            name = f"part-{i}-of-{len(parts)}.stl"
-            tm.export(os.path.join(pdir, name))
-            e = tm.bounds[1] - tm.bounds[0]
-            report["print"]["parts"].append({"file": name, "size_mm": [round(v, 1) for v in e],
-                                             "volume_cm3": round(tm.volume / 1000, 1)})
+    if not args.no_print:
+        bed = tuple(float(v) for v in args.bed.lower().split("x"))
+        report["print"] = make_print_set(sp, body, bed, args.margin, os.path.join(args.out, "print"), args.printer)
 
     with open(os.path.join(args.out, "report.json"), "w") as fh:
         json.dump(report, fh, indent=2)
